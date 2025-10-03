@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Guardian Speech Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Global Styles & Font */
+    body {
+      font-family: 'Poppins', sans-serif; /* Using the custom font */
+      background: linear-gradient(135deg, #1e0045, #5e0279); /* Deeper, richer gradient */
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden; /* Prevent scrollbar from background elements */
+    }
+
+    /* Background Animation (Optional but cool) */
+    .background-shapes {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .background-shapes li {
+      position: absolute;
+      display: block;
+      list-style: none;
+      width: 20px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.15);
+      animation: animateBackground 25s linear infinite;
+      bottom: -150px;
+      border-radius: 50%;
+    }
+
+    .background-shapes li:nth-child(1) { left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
+    .background-shapes li:nth-child(2) { left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+    .background-shapes li:nth-child(3) { left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
+    .background-shapes li:nth-child(4) { left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s; }
+    .background-shapes li:nth-child(5) { left: 65%; width: 20px; height: 20px; animation-delay: 0s; }
+    .background-shapes li:nth-child(6) { left: 75%; width: 110px; height: 110px; animation-delay: 3s; }
+    .background-shapes li:nth-child(7) { left: 35%; width: 150px; height: 150px; animation-delay: 7s; }
+
+    @keyframes animateBackground {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; }
+      100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; }
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 10; /* Keep it above the animated background */
+      background: rgba(255, 255, 255, 0.95); /* Slightly transparent white for depth */
+      backdrop-filter: blur(5px); /* Modern blur effect */
+      padding: 40px;
+      border-radius: 20px; /* More rounded */
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4); /* Stronger shadow */
+      max-width: 550px;
+      width: 100%;
+      text-align: center;
+      transform: scale(0.95); /* Initial scale for a subtle pop effect */
+      animation: fadeIn 1s ease-out forwards;
+    }
+
+    /* Heading and Logo */
+    h2 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #5e0279; /* Primary dark color */
+      font-size: 32px;
+      margin-bottom: 25px;
+      font-weight: 700;
+    }
+
+    /* Pseudo-Logo using an emoji and styling */
+    .logo {
+      font-size: 40px;
+      margin-right: 15px;
+      color: #ff5722; /* Accent color */
+      transform: rotate(-10deg);
+    }
+
+    /* Text Area */
+    textarea {
+      width: calc(100% - 30px); /* Adjust for padding */
+      height: 150px; /* Taller */
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 12px;
+      border: 3px solid #e0e0e0;
+      font-size: 17px;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+      resize: none; /* Prevent manual resizing */
+    }
+
+    textarea:focus {
+      border-color: #ff5722; /* Focus color on the accent */
+      box-shadow: 0 0 10px rgba(255, 87, 34, 0.6);
+    }
+
+    /* Button */
+    button {
+      background: linear-gradient(90deg, #ff5722, #ff9800); /* Warm, vibrant gradient */
+      color: white;
+      padding: 15px 35px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
+      transition: all 0.3s ease-in-out;
+    }
+
+    button:hover {
+      background: linear-gradient(90deg, #ff9800, #ff5722);
+      transform: translateY(-2px) scale(1.02); /* Lift and slightly scale */
+      box-shadow: 0 8px 20px rgba(255, 87, 34, 0.6);
+    }
+
+    /* Result Box */
+    .result {
+      margin-top: 30px;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 20px;
+      border-radius: 15px;
+      display: none;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: all 0.5s ease;
+      animation: resultPop 0.5s ease-out;
+    }
+
+    /* Different result colors */
+    .hate {
+      background: #e74c3c; /* Flat red */
+      color: white;
+    }
+    .offensive {
+      background: #f39c12; /* Flat orange */
+      color: white;
+    }
+    .normal {
+      background: #27ae60; /* Flat green */
+      color: white;
+    }
+
+    /* Keyframe Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-50px) scale(0.8); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes resultPop {
+        0% { transform: scale(0.8); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <ul class="background-shapes">
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+  </ul>
+
+  <div class="container">
+    <h2><span class="logo">🛡️</span> Hate Speech Detector</h2>
+    <textarea id="message" placeholder="Type a message to be scanned for harmful content..."></textarea>
+    <button onclick="detectHate()">🔍 Scan Message</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    async function detectHate() {
+      let message = document.getElementById("message").value;
+      let resultBox = document.getElementById("result");
+      
+      // Clear previous result and show box
+      resultBox.style.display = "block"; 
+      resultBox.innerText = "Scanning...";
+      resultBox.className = "result normal"; // Temporary state
+
+      // Simulate a network delay for better UI experience
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      // --- START: Your original fetch logic remains the same ---
+      let response = await fetch("/predict", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({message: message})
+      });
+
+      let result = await response.json();
+      // --- END: Your original fetch logic remains the same ---
+      
+      let predictionText = result.prediction.trim();
+
+      // Update text
+      resultBox.innerText = "Classification: " + predictionText;
+
+      // Apply colors based on prediction
+      resultBox.className = "result"; // Reset
+      if (predictionText.includes("Hate")) {
+        resultBox.classList.add("hate");
+      } else if (predictionText.includes("Offensive")) {
+        resultBox.classList.add("offensive");
+      } else {
+        resultBox.classList.add("normal");
+      }
+    }
+  </script>
+</body>
+</html>
